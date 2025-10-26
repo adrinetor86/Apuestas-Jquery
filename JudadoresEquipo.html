@@ -1,0 +1,192 @@
+<!doctype html>
+
+<!DOCTYPE html>
+<html class="no-js" lang="">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="x-ua-compatible" content="ie=edge"/>
+    <meta name="description" content=""/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="shortcut icon" type="image/x-icon" href="assets/img/favicon.svg"/>
+    <!-- Place favicon.ico in the root directory -->
+    <link rel="stylesheet" href="assets/css/bootstrap-5.0.0-beta1.min.css"/>
+    <link rel="stylesheet" href="assets/css/LineIcons.2.0.css"/>
+    <link rel="stylesheet" href="assets/css/tiny-slider.css"/>
+    <link rel="stylesheet" href="assets/css/animate.css"/>
+    <link rel="stylesheet" href="assets/css/lindy-uikit.css"/>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg bg-body-tertiary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">Champions</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
+                aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavDropdown">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="Apuestas.html">Apuestas</a>
+                </li>
+
+                <!--cambiar a esta clase para que funcione-->
+                <li  class="nav-item dropdown">
+                    <a id="enlace-equipo" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        Equipos aaa
+                    </a>
+
+                    <ul id="lista-drop" class="dropdown-menu">
+
+                    </ul>
+
+
+                </li>
+
+                <select id="selectEquipos">Equipos</select>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div>
+    <h1>Jugadores</h1>
+</div>
+
+
+<div id="container-equipo">
+    <a href="MainApuestas.html?idequipo">Volver</a>
+    <table id="tabla-jugadores">
+        <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Posicion</th>
+            <th>Imagen</th>
+            <th>Fecha Nacimiento</th>
+            <th>Detalles</th>
+        </tr>
+        </thead>
+        <tbody>
+
+        </tbody>
+    </table>
+
+</div>
+
+
+
+<script src="js/jquery-3.7.1.js"></script>
+<script src="assets/js/bootstrap-5.0.0-beta1.min.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+
+
+    let url="https://apiapuestas.azurewebsites.net/"
+    $(document).ready(function () {
+        $("#selectEquipos").change(function () {
+            window.location.href="MainApuestas.html"
+        })
+
+        cargarEquipos()
+        cargarJugadores()
+
+    })
+
+    function cargarJugadores(){
+        var params= new URLSearchParams(window.location.search);
+        var idequipo=params.get("idequipo")
+
+        let request="api/Jugadores/JugadoresEquipos/"+idequipo
+        let html=""
+        $.get(url+request,function(data){
+
+            $.each(data, function (key, value){
+                html+="<tr>"
+                html+="<td>"+value.nombre+"</td>"
+                html+="<td>"+value.posicion+"</td>"
+                html+="<td><img src='"+value.imagen+"' alt='a'/></td>"
+                html+="<td>"+value.fechaNacimiento+"</td>"
+                html += "<td>" +
+                    "<button value='" + value.nombre + "'>Detalles</button>" +
+                    "</td>";
+                html+="</tr>"
+
+            })
+
+            $("#tabla-jugadores tbody").html(html)
+            $("td button").click(function(){
+                console.log("holaaaa")
+                console.log("el valor: "+$(this).val())
+              window.location.href="DetalleJugador.html?nombre="+$(this).val();
+            })
+        })
+    }
+    function mostrarDatosEquipos(idequipo){
+
+        let request ="api/Equipos/"+idequipo
+
+        let html=""
+        $.get(url+request,function(data){
+
+            console.log(data)
+
+            html+="<h1>"+data.nombre+"</h1>"
+            html+="<h2>Champions"+data.champions+"</h2>"
+            html+="<p>"+data.descripcion+"</p>"
+            html+="<img src='"+data.imagen+"'/>"
+
+
+            let btnJugadores=$("<button>").text("Jugadores")
+            let btnvolver=$("<button>").text("Volver")
+
+
+            $(btnJugadores).click(function(){
+                console.log("Jugadores")
+                window.location="DetallesEquipo.html"
+            })
+
+            $(btnvolver).click(function(){
+                console.log("Volver")
+                let html=""
+                $("#container-equipo").html(html)
+            })
+
+            $("#container-equipo").html(html)
+            $("#container-equipo").append(btnJugadores)
+            $("#container-equipo").append(btnvolver)
+
+        })
+
+    }
+
+    function cargarEquipos(){
+
+
+        let request="api/Equipos"
+        let html=""
+        $.get(url+request,function (data) {
+
+            console.log("--Leyendo Equipos--");
+            $.each(data, function (key, value) {
+
+                console.log(value);
+
+                let opcion = $("<option>").text(value.nombre).val(value.idEquipo)
+
+                $("#selectEquipos").append(opcion)
+
+            })
+
+
+        })
+
+    }
+
+    console.log("HOLAA")
+</script>
+</body>
+</html>

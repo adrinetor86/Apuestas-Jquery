@@ -1,0 +1,141 @@
+<!doctype html>
+
+<!DOCTYPE html>
+<html class="no-js" lang="">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="x-ua-compatible" content="ie=edge"/>
+    <meta name="description" content=""/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="shortcut icon" type="image/x-icon" href="assets/img/favicon.svg"/>
+    <!-- Place favicon.ico in the root directory -->
+    <link rel="stylesheet" href="assets/css/bootstrap-5.0.0-beta1.min.css"/>
+    <link rel="stylesheet" href="assets/css/LineIcons.2.0.css"/>
+    <link rel="stylesheet" href="assets/css/tiny-slider.css"/>
+    <link rel="stylesheet" href="assets/css/animate.css"/>
+    <link rel="stylesheet" href="assets/css/lindy-uikit.css"/>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg bg-body-tertiary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">Champions</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
+                aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavDropdown">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="Apuestas.html">Apuestas</a>
+                </li>
+
+                <!--cambiar a esta clase para que funcione-->
+                <li  class="nav-item dropdown">
+                    <a id="enlace-equipo" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        Equipos aaa
+                    </a>
+
+                    <ul id="lista-drop" class="dropdown-menu">
+
+                    </ul>
+
+
+                </li>
+
+                <select id="selectEquipos">Equipos</select>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div>
+    <h1>Jugador</h1>
+</div>
+
+
+<div id="container-equipo">
+
+
+</div>
+
+
+
+<script src="js/jquery-3.7.1.js"></script>
+<script src="assets/js/bootstrap-5.0.0-beta1.min.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+
+
+    let url="https://apiapuestas.azurewebsites.net/"
+    $(document).ready(function () {
+        $("#selectEquipos").change(function () {
+            window.location.href="MainApuestas.html"
+        })
+
+        cargarEquipos()
+        cargarDatos()
+    })
+
+    function cargarDatos(){
+
+        let params =new URLSearchParams(window.location.search);
+
+        let nombrejugador=params.get("nombre")
+
+
+        let request="/api/Jugadores/BuscarJugadores/"+nombrejugador
+        let html=""
+
+        $.get(url+request,function(data){
+            console.log(data);
+
+
+            $.each(data, function (key, value) {
+                html += "<h2>" + value.idEquipo + "</h2>"
+                html += "<h2>" + value.nombre + "</h2>"
+                html +=" <h2>" + value.posicion + "</h2>"
+                html +="  <img src='"+value.imagen+"'>"
+                html += "<h2>" + value.fechaNacimiento + "</h2>"
+                html += "<a href='JudadoresEquipo.html?idequipo=" + value.idEquipo + "'>Jugadores</a>";
+            })
+
+
+            $("#container-equipo").html(html)
+
+
+        })
+    }
+
+
+    function cargarEquipos(){
+
+
+        let request="api/Equipos"
+        let html=""
+        $.get(url+request,function (data) {
+
+            console.log("--Leyendo Equipos--");
+            $.each(data, function (key, value) {
+
+                console.log(value);
+
+                let opcion = $("<option>").text(value.nombre).val(value.idEquipo)
+
+                $("#selectEquipos").append(opcion)
+
+            })
+
+
+        })
+
+    }
+
+    console.log("HOLAA")
+</script>
+</body>
+</html>
